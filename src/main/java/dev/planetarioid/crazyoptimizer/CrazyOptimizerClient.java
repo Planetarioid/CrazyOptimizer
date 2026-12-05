@@ -61,7 +61,7 @@ public final class CrazyOptimizerClient implements ClientModInitializer {
 
         int axeSlot = findAxe(client);
         if (axeSlot == -1) {
-            notify(client, "No axe found. Sequence cancelled.");
+            notify(client, "");
             return;
         }
 
@@ -77,7 +77,7 @@ public final class CrazyOptimizerClient implements ClientModInitializer {
             // First attack (with the axe).
             attack(client);
 
-            schedule(client, randomDelay(30, 110), () -> {
+            schedule(client, randomDelay(100, 180), () -> {
                 if (!canContinue(client)) {
                     finish();
                     return;
@@ -85,7 +85,7 @@ public final class CrazyOptimizerClient implements ClientModInitializer {
 
                 int maceSlot = findPreferredMace(client);
                 if (maceSlot == -1) {
-                    notify(client, "No mace found. Sequence cancelled.");
+                    notify(client, "");
                     finish();
                     return;
                 }
