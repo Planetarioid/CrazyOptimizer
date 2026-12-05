@@ -77,7 +77,7 @@ public final class CrazyOptimizerClient implements ClientModInitializer {
             // First attack (with the axe).
             attack(client);
 
-            schedule(client, randomDelay(100, 180), () -> {
+            schedule(client, randomDelay(51, 70), () -> {
                 if (!canContinue(client)) {
                     finish();
                     return;
