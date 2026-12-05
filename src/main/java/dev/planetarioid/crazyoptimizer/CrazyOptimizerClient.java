@@ -7,13 +7,15 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.phys.EntityHitResult;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Optional;
@@ -63,7 +65,6 @@ public final class CrazyOptimizerClient implements ClientModInitializer {
             return;
         }
 
-        int originalSlot = client.player.getInventory().getSelectedSlot();
         running = true;
         client.player.getInventory().setSelectedSlot(axeSlot);
 
@@ -73,8 +74,8 @@ public final class CrazyOptimizerClient implements ClientModInitializer {
                 return;
             }
 
-            // This invokes Minecraft's normal attack input once.
-            client.startAttack();
+            // First attack (with the axe).
+            attack(client);
 
             schedule(client, randomDelay(30, 110), () -> {
                 if (!canContinue(client)) {
@@ -97,12 +98,23 @@ public final class CrazyOptimizerClient implements ClientModInitializer {
                         return;
                     }
 
-                    // Second normal Minecraft attack input.
-                    client.startAttack();
+                    // Second attack (with the mace).
+                    attack(client);
                     finish();
                 });
             });
         });
+    }
+
+    // startAttack() is private in Minecraft, so attack the targeted entity directly.
+    private static void attack(Minecraft client) {
+        if (client.player == null || client.gameMode == null) {
+            return;
+        }
+        if (client.hitResult instanceof EntityHitResult hit) {
+            client.gameMode.attack(client.player, hit.getEntity());
+        }
+        client.player.swing(InteractionHand.MAIN_HAND);
     }
 
     private static int findAxe(Minecraft client) {
@@ -118,8 +130,11 @@ public final class CrazyOptimizerClient implements ClientModInitializer {
     private static int findPreferredMace(Minecraft client) {
         int leftmostMace = -1;
         int densityFiveMace = -1;
-        Optional<? extends Holder<Enchantment>> density = BuiltInRegistries.ENCHANTMENT
-                .getHolder(Enchantments.DENSITY);
+
+        // Enchantments are data-driven now, so look them up through the world's registry access.
+        Optional<? extends Holder<Enchantment>> density = client.level.registryAccess()
+                .lookupOrThrow(Registries.ENCHANTMENT)
+                .get(Enchantments.DENSITY);
 
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = client.player.getInventory().getItem(slot);
