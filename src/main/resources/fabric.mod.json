@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "crazyoptimizer",
+  "version": "${version}",
+  "name": "CrazyOptimizer",
+  "description": "A randomized hotbar sequence helper.",
+  "authors": ["Planetarioid"],
+  "contact": {
+    "sources": "https://github.com/Planetarioid/CrazyOptimizer"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.planetarioid.crazyoptimizer.CrazyOptimizerClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
