@@ -8,7 +8,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -119,7 +118,7 @@ public final class CrazyOptimizerClient implements ClientModInitializer {
     private static int findPreferredMace(Minecraft client) {
         int leftmostMace = -1;
         int densityFiveMace = -1;
-        Optional<Holder<Enchantment>> density = BuiltInRegistries.ENCHANTMENT
+        Optional<? extends Holder<Enchantment>> density = BuiltInRegistries.ENCHANTMENT
                 .getHolder(Enchantments.DENSITY);
 
         for (int slot = 0; slot < 9; slot++) {
